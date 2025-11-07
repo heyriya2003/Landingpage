@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Techfest | Digital Outreach Platform</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load GSAP for professional-grade animation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <style>
+        /* Custom styles for the background animation and text splitting */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden; /* Prevent horizontal scroll from background effect */
+        }
+
+        /* Hero Container Styling */
+        #hero-container {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #0d1117; /* Dark background for contrast (Deep Space) */
+            overflow: hidden;
+        }
+
+        /* Subtle animated background element (CSS-only) */
+        .animated-sphere {
+            position: absolute;
+            width: 40vh;
+            height: 40vh;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #0d1117, #5A67D8); /* Primary Blue/Purple Accent */
+            opacity: 0.3;
+            filter: blur(90px); /* Soft glow effect */
+            animation: float 22s infinite ease-in-out alternate;
+            z-index: 1; /* Below the content */
+        }
+
+        /* Positioning the spheres */
+        #sphere-1 {
+            top: 5%;
+            left: 5%;
+            width: 55vh;
+            height: 55vh;
+            animation-delay: 0s;
+        }
+        #sphere-2 {
+            bottom: 10%;
+            right: 8%;
+            width: 35vh;
+            height: 35vh;
+            background: linear-gradient(135deg, #0d1117, #38B2AC); /* Secondary Teal Accent */
+            animation-delay: 7s;
+            opacity: 0.25;
+        }
+        
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -20px) scale(1.05); }
+            100% { transform: translate(-10px, 40px) scale(0.95); }
+        }
+
+        /* GSAP requires the initial state to be set for the animation */
+        .headline-word {
+            display: inline-block; /* Crucial for GSAP word-by-word animation */
+            opacity: 0; /* Initial hidden state */
+            transform: translateY(20px); /* Initial offset for the "fly up" effect */
+        }
+    </style>
+</head>
+<body>
+
+<section id="hero-container">
+    <!-- Background Spheres -->
+    <div class="animated-sphere" id="sphere-1"></div>
+    <div class="animated-sphere" id="sphere-2"></div>
+
+    <!-- Hero Content -->
+    <div class="z-10 text-center px-4 max-w-5xl">
+        <p id="event-tag" class="text-xl text-indigo-400 font-semibold uppercase tracking-widest mb-4 opacity-0">
+            Techfest, IIT Bombay
+        </p>
+        <h1 id="hero-headline" class="text-6xl md:text-8xl font-extrabold text-white leading-tight mb-8 drop-shadow-lg">
+            Forge Your Digital Future
+        </h1>
+        <p id="hero-subtext" class="text-xl md:text-2xl text-gray-300 mb-12 opacity-0">
+            Launch personalized domains, amplify your outreach, and connect with the global tech community.
+        </p>
+        <button id="cta-button" class="px-10 py-4 bg-indigo-600 hover:bg-indigo-500 text-white text-xl font-bold rounded-xl transition-all duration-300 shadow-2xl shadow-indigo-700/50 opacity-0 transform scale-95">
+            Explore the Platform
+        </button>
+    </div>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- 1. PREP THE HEADLINE FOR STAGGERED ANIMATION ---
+        
+        const headlineElement = document.getElementById('hero-headline');
+        const text = headlineElement.textContent.trim();
+        
+        // Split the text into words wrapped in a span with the class 'headline-word'
+        const wordsHtml = text.split(/\s+/).map(word => 
+            `<span class="headline-word">${word}</span>`
+        ).join(' '); // Join with spaces to preserve word spacing
+
+        headlineElement.innerHTML = wordsHtml;
+
+
+        // --- 2. GSAP ANIMATIONS (ON LOAD) ---
+
+        // Create a timeline for sequencing multiple animations
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+        // Animation 0: Fade in the event tag
+        tl.to("#event-tag", {
+            opacity: 1,
+            y: 0,
+            duration: 0.8
+        });
+
+        // Animation 1: Staggered reveal of the words in the headline
+        tl.to(".headline-word", {
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            stagger: 0.08, // Slightly faster stagger
+        }, "-=0.3"); // Start shortly after the event tag
+
+        // Animation 2: Fade in the subtext 
+        tl.to("#hero-subtext", {
+            opacity: 1,
+            duration: 1.0,
+        }, "-=0.5"); 
+
+        // Animation 3: Fade in and scale the CTA button
+        tl.to("#cta-button", {
+            opacity: 1,
+            duration: 0.7,
+            scale: 1,
+            onComplete: startPulseAnimation // Start the continuous pulse loop
+        }, "-=0.4"); 
+
+
+        // --- 3. CONTINUOUS PULSE ANIMATION (FOR CTA BUTTON) ---
+
+        function startPulseAnimation() {
+            gsap.to("#cta-button", {
+                duration: 1.5,
+                scale: 1.02, // Subtle scale change
+                boxShadow: "0 0 40px rgba(90, 103, 216, 0.7)", // Electric blue glow effect
+                ease: "power1.inOut",
+                repeat: -1, // Infinite repeat
+                yoyo: true // Animate back and forth
+            });
+        }
+    });
+</script>
+
+</body>
+</html>
